@@ -1,0 +1,16 @@
+Paper Deadlines
+Copyright (c) 2026 Paper Deadlines contributors
+
+Paper Deadlines is released under the MIT License; see LICENSE.
+
+Data sources read at run time (no data from them is bundled in this repository):
+  CCF recommended list of international conferences and journals
+    China Computer Federation, https://www.ccf.org.cn/Academic_Evaluation/By_category/
+  AI Deadlines (conference candidates and fallback deadlines)
+    Gerard de Melo and contributors, http://aideadlines.org/
+    Based on paperswithcode/ai-deadlines (MIT License)
+  Official conference and journal websites (important dates, author guidelines,
+  templates and submission links); their content remains with their owners.
+
+The idea of listing AI conference deadlines with countdowns and subject filters
+follows AI Deadlines. Third-party dependencies remain subject to their licenses.

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paper-deadlines"
+version = "0.1.0"
+description = "Track CCF-ranked conference and journal deadlines from official sites, in Beijing time"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dynamic = ["dependencies"]
+
+[project.scripts]
+paper-deadlines = "paper_deadlines.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["paper_deadlines*"]
+
+[tool.setuptools.package-data]
+paper_deadlines = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="按 CCF 目录追踪顶会顶刊投稿日期，统一换算为北京时间。"><title>Paper Deadlines · 顶会顶刊投稿日历</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23d9480f'/%3E%3Ccircle cx='20' cy='21' r='10' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M20 15v6l4 3M16 8h8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+<a class="brand" href="#deadlines"><span class="brand-icon">◷</span><span>Paper Deadlines<small>CCF · OFFICIAL · 北京时间</small></span></a>
+<div class="workspace-label">投稿追踪</div>
+<nav id="navigation" aria-label="主导航">
+<button data-view="deadlines" class="nav active"><span>◷</span>会议截止<span id="nav-conf" class="nav-count">0</span></button>
+<button data-view="journals" class="nav"><span>▤</span>期刊投稿<span id="nav-journal" class="nav-count">0</span></button>
+<button data-view="submissions" class="nav"><span>✦</span>投稿记录<span id="nav-sub" class="nav-count">0</span></button>
+<button data-view="calendar" class="nav"><span>▦</span>日历导入</button>
+<div class="workspace-label">目录与偏好</div>
+<button data-view="catalog" class="nav"><span>☰</span>会议与期刊目录</button>
+<button data-view="settings" class="nav"><span>⚙</span>偏好与设置</button>
+</nav>
+<div class="sidebar-bottom"><div class="connection-mark">京</div><div>所有时间均为北京时间<small id="sidebar-sync">尚未同步</small></div></div>
+</aside>
+<div class="main-shell">
+<header class="topbar"><div class="breadcrumb">投稿日历 <span>/</span> <strong id="breadcrumb-title">会议截止</strong></div><div class="top-actions"><span class="local-label"><i></i> 本地运行</span><button id="sync-button" class="button primary">同步官网</button></div></header>
+<section class="job-panel" id="job-panel" role="status" hidden></section>
+<main id="main"><div class="loading">正在读取投稿日历…</div></main>
+<footer><strong>PAPER DEADLINES</strong><span>CCF 等级以 ccf.org.cn 官方目录为准；日程、模板与投稿入口均以会议及期刊官网为准。</span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="venue-dialog"><div id="venue-detail"></div></dialog>
+</body>
+</html>
