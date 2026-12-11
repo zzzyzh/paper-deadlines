@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 SHORTCUT_NAME = "Paper Deadlines - Add Event"
+PAPER_DEADLINES_COLOR = -12365313  # Coral red (#FF4351), distinct from Daily Research blue.
 
 # Self-contained runner executed by Shortcuts with event.json piped to stdin.
 RUNNER_SOURCE = r'''import json, os, subprocess, sys, tempfile
@@ -229,7 +230,7 @@ def build_shortcut():
         "WFWorkflowClientVersion": "4018.0.4",
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
-        "WFWorkflowIcon": {"WFWorkflowIconStartColor": -2873601, "WFWorkflowIconGlyphNumber": 59771},
+        "WFWorkflowIcon": {"WFWorkflowIconStartColor": PAPER_DEADLINES_COLOR, "WFWorkflowIconGlyphNumber": 59771},
         "WFWorkflowTypes": [],
         "WFWorkflowHasShortcutInputVariables": True,
         "WFWorkflowInputContentItemClasses": ["WFStringContentItem", "WFGenericFileContentItem"],
@@ -269,7 +270,7 @@ def build_open_page_shortcut(root: Path = None) -> dict:
         "WFWorkflowClientVersion": "4018.0.4",
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
-        "WFWorkflowIcon": {"WFWorkflowIconStartColor": -2873601, "WFWorkflowIconGlyphNumber": 59590},
+        "WFWorkflowIcon": {"WFWorkflowIconStartColor": PAPER_DEADLINES_COLOR, "WFWorkflowIconGlyphNumber": 59590},
         "WFWorkflowTypes": [],
         "WFWorkflowInputContentItemClasses": [],
         "WFWorkflowOutputContentItemClasses": [],

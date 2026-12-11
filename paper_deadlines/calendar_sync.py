@@ -16,7 +16,9 @@ from .config import BEIJING, DATA, now
 from .milestones import DEADLINES, title
 
 SHORTCUT = 'Paper Deadlines - Add Event'
+SHORTCUT_ALIASES = ('Paper Deadlines - Add Event', 'Paper-Deadlines-Add-Event')
 OPEN_PAGE_SHORTCUT = shortcut_builder.OPEN_PAGE_NAME
+OPEN_PAGE_ALIASES = (OPEN_PAGE_SHORTCUT, 'Paper-Deadlines-Open-Page')
 RESEARCH_FOLDER = 'Research'
 CALENDAR = '投稿'
 JOB = 'calendar:job'
@@ -111,6 +113,10 @@ def ics(items):
     return '\r\n'.join(_fold(line) for line in lines) + '\r\n'
 
 
+def _installed_name(names, aliases):
+    return next((a for a in aliases if a in names), None)
+
+
 def connection_status():
     result = {'available': sys.platform == 'darwin', 'installed': False, 'open_page_installed': False,
               'in_research': False, 'shortcut': SHORTCUT, 'open_page_shortcut': OPEN_PAGE_SHORTCUT,
@@ -120,14 +126,20 @@ def connection_status():
     try:
         check = subprocess.run(['/usr/bin/shortcuts', 'list'], capture_output=True, text=True, timeout=15)
         names = set(check.stdout.splitlines()) if check.returncode == 0 else set()
-        result['installed'] = SHORTCUT in names
-        result['open_page_installed'] = OPEN_PAGE_SHORTCUT in names
+        add_name = _installed_name(names, SHORTCUT_ALIASES)
+        open_name = _installed_name(names, OPEN_PAGE_ALIASES)
+        result['installed'] = add_name is not None
+        result['open_page_installed'] = open_name is not None
+        if add_name:
+            result['shortcut'] = add_name
+        if open_name:
+            result['open_page_shortcut'] = open_name
         r_check = subprocess.run(['/usr/bin/shortcuts', 'list', '-f', RESEARCH_FOLDER],
                                  capture_output=True, text=True, timeout=15)
         r_names = set(r_check.stdout.splitlines()) if r_check.returncode == 0 else set()
-        result['in_research'] = (not result['installed'] or SHORTCUT in r_names) and (
-            not result['open_page_installed'] or OPEN_PAGE_SHORTCUT in r_names
-        ) and (result['installed'] or result['open_page_installed'])
+        result['in_research'] = (not add_name or add_name in r_names) and (
+            not open_name or open_name in r_names
+        ) and bool(add_name or open_name)
         result['message'] = ('已就绪，事件将写入「投稿」日历（附带会议/期刊官网链接）' if result['installed']
                              else f'尚未安装「{SHORTCUT}」快捷指令，可点击下方「安装写入快捷指令」一键导入或先下载 .ics。')
     except (OSError, subprocess.TimeoutExpired):
@@ -139,12 +151,12 @@ def shortcut_file(kind='add-event'):
     if sys.platform != 'darwin':
         raise CalendarError('生成 macOS 快捷指令需要在 macOS 本机运行。', 400)
     if kind == 'open-page':
-        target = DATA / 'Paper-Deadlines-Open-Page.shortcut'
+        target = DATA / f'{OPEN_PAGE_SHORTCUT}.shortcut'
         try:
             return shortcut_builder.write_open_page_shortcut(target)
         except (OSError, subprocess.SubprocessError) as exc:
             raise CalendarError(f'生成打开网页快捷指令失败：{exc}', 500) from exc
-    target = DATA / 'Paper-Deadlines-Add-Event.shortcut'
+    target = DATA / f'{SHORTCUT}.shortcut'
     try:
         return shortcut_builder.write_signed_shortcut(target)
     except (OSError, subprocess.SubprocessError) as exc:
@@ -165,13 +177,14 @@ def open_shortcut(kind='add-event'):
 def move_shortcuts_to_research():
     if sys.platform != 'darwin':
         raise CalendarError('需要在 macOS 本机运行。', 400)
+    all_names = ', '.join(f'"{n}"' for n in (*SHORTCUT_ALIASES, *OPEN_PAGE_ALIASES))
     script = f'''tell application "Shortcuts"
     if not (exists folder "{RESEARCH_FOLDER}") then
         make new folder with properties {{name:"{RESEARCH_FOLDER}"}}
     end if
     set targetFolder to first folder whose name is "{RESEARCH_FOLDER}"
     set movedList to {{}}
-    repeat with sName in {{"{SHORTCUT}", "{OPEN_PAGE_SHORTCUT}"}}
+    repeat with sName in {{{all_names}}}
         if exists shortcut (contents of sName) then
             set folder of shortcut (contents of sName) to targetFolder
             set end of movedList to (contents of sName)
@@ -199,13 +212,14 @@ def payload(ev, previous):
             'previous': {k: previous[k] for k in ('title', 'start', 'end')} if previous else None}
 
 
-def run_shortcut(data):
+def run_shortcut(data, shortcut_name=None):
     """Event data travels as a JSON file, never interpolated into shell or script code."""
+    name = shortcut_name or SHORTCUT
     with tempfile.TemporaryDirectory(prefix='paper-deadlines-') as folder:
         source, output = Path(folder) / 'event.json', Path(folder) / 'result.txt'
         source.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
         try:
-            result = subprocess.run(['/usr/bin/shortcuts', 'run', SHORTCUT, '--input-path', str(source),
+            result = subprocess.run(['/usr/bin/shortcuts', 'run', name, '--input-path', str(source),
                                      '--output-path', str(output), '--output-type', 'public.plain-text'],
                                     capture_output=True, text=True, timeout=120)
         except subprocess.TimeoutExpired:
@@ -243,6 +257,7 @@ def start(keys=None):
 
 def _run(job, items):
     try:
+        shortcut_name = connection_status().get('shortcut') or SHORTCUT
         records = store.calendar_records()
         for row, ev in zip(job['results'], items):
             old = records.get(ev['key'])
@@ -252,7 +267,7 @@ def _run(job, items):
             else:
                 job['message'] = f'正在写入 {job["processed"] + 1}/{job["total"]}：{ev["title"]}'
                 store.put_kv(JOB, job)
-                status, message = run_shortcut(payload(ev, old if done else None))
+                status, message = run_shortcut(payload(ev, old if done else None), shortcut_name=shortcut_name)
                 row.update(status=status, message=message)
                 if status in ('created', 'updated', 'existing'): store.save_calendar(ev, status, message)
             job['processed'] += 1
